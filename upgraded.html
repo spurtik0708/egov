@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eGov — Citizen Services Portal</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:radial-gradient(900px 500px at 15% 0,#f9731633,transparent),radial-gradient(700px 500px at 90% 15%,#22c55e33,transparent),#070b14;color:#f8fafc;min-height:100vh}
+.wrap{max-width:1080px;margin:auto;padding:32px 20px 52px}.badge{background:#f97316;color:#431407;font-weight:900;padding:6px 14px;border-radius:999px;letter-spacing:.12em;font-size:12px}
+h1{font-size:clamp(52px,10vw,92px);margin:16px 0 8px;letter-spacing:-.05em}h1 span{color:#fb923c}.sub{color:#cbd5e1;font-size:18px;max-width:680px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0}.stat,.card{background:linear-gradient(160deg,#121c2e,#0c1424);border:1px solid #334155;border-radius:20px;padding:20px;box-shadow:0 18px 45px #0007}
+.stat b{font-size:32px;display:block}.stat span{color:#94a3b8;text-transform:uppercase;letter-spacing:.12em;font-size:11px;font-weight:800}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}input,select{padding:14px;border-radius:14px;border:1px solid #334155;background:#0f172a;color:#fff;font:inherit}.tools input{flex:1;min-width:220px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}.chip{background:#14532d;color:#bbf7d0;padding:4px 11px;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:.08em}
+.meta{color:#94a3b8;line-height:1.6}button{background:#f97316;color:#431407;border:0;padding:12px 18px;border-radius:999px;font-weight:900;cursor:pointer}
+.note{color:#fbbf24;font-weight:700}@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><main class="wrap"><span class="badge">CITIZEN SERVICES · DEMO</span>
+<h1>e<span>Gov</span> Portal</h1><p class="sub">Government schemes, payments and registration services — searchable in one place, tailored by category and location.</p>
+<p class="note">Demo project — always verify scheme details on the official government website before applying.</p>
+<section class="stats"><div class="stat"><b id="sTotal">6</b><span>Services listed</span></div>
+<div class="stat"><b>3</b><span>Categories</span></div><div class="stat"><b id="sSaved">0</b><span>Saved by you</span></div>
+<div class="stat"><b>24×7</b><span>Access</span></div></section>
+<div class="tools"><input id="q" placeholder="Search schemes, payments, forms…">
+<select id="cat"><option>All</option><option>Schemes</option><option>Payments</option><option>Registration</option></select></div>
+<div class="grid" id="list"></div></main><script>
+let services=[
+{t:'Welfare Scheme Finder',c:'Schemes',d:'Browse welfare schemes by eligibility, benefits and application steps.',loc:'Telangana'},
+{t:'Farmer Support Schemes',c:'Schemes',d:'Agriculture support, subsidies and seasonal assistance information.',loc:'Telangana'},
+{t:'Utility Bill Payments',c:'Payments',d:'Electricity, water and municipal payment service information.',loc:'Hyderabad'},
+{t:'Vehicle Services',c:'Registration',d:'Vehicle registration, licence and transport department services.',loc:'Telangana'},
+{t:'Voter Registration',c:'Registration',d:'New voter enrolment, corrections and voter ID services.',loc:'India'},
+{t:'Certificates & Forms',c:'Registration',d:'Downloadable forms for certificates and citizen services.',loc:'Telangana'}];
+let saved=JSON.parse(localStorage.egovSaved||'[]');const $=id=>document.getElementById(id);
+function draw(){$('sSaved').textContent=saved.length;let q=$('q').value.toLowerCase();
+let rows=services.filter(s=>($('cat').value==='All'||s.c===$('cat').value)&&(s.t+s.d+s.loc).toLowerCase().includes(q));
+$('list').innerHTML=rows.length?rows.map(s=>`<article class="card"><span class="chip">${s.c.toUpperCase()}</span>
+<h2>${s.t}</h2><p class="meta">${s.d}</p><p class="meta">📍 ${s.loc}</p>
+<button onclick="saveService('${s.t}')">${saved.includes(s.t)?'Saved ✓':'Save service'}</button></article>`).join('')
+:'<div class="card">No services found. Try another search.</div>'}
+function saveService(t){saved=saved.includes(t)?saved.filter(x=>x!==t):[...saved,t];localStorage.egovSaved=JSON.stringify(saved);draw()}
+$('q').addEventListener('input',draw);$('cat').addEventListener('change',draw);draw();
+</script></body></html>
